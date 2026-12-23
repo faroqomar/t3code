@@ -1,0 +1,24 @@
+// @ts-nocheck -- throwaway e2e proof
+import * as CP from "node:child_process"; import * as FS from "node:fs"; import * as Net from "node:net"; import * as P from "node:path"; import { it } from "vite-plus/test";
+import { freePort, out, sleep } from "./e2eSrv.ts"; import * as D from "./e2eDesk.ts"; import * as K from "./e2eKit.ts"; import * as W from "./e2eWs.ts";
+const L = K.LABEL;
+it("first run with a second machine that connects on the third try", async () => {
+  W.dropGitEnv(); D.os(); D.build(L); const root = K.tmp("first"), home2 = P.join(root, "home2"), proj = K.repo(P.join(root, "warehouse")), port = await freePort(); FS.mkdirSync(P.join(home2, "userdata"), { recursive: true });
+  const srv = CP.spawn(process.execPath, [P.join(D.server, "dist", "bin.mjs"), "--base-dir", home2, "--host", "127.0.0.1", "--port", String(port), "--no-browser"], { env: D.cleanEnv({ T3CODE_ENVIRONMENT_LABEL: "Second machine" }), cwd: root, stdio: "ignore" });
+  await K.until(async () => { try { return (await fetch(`http://127.0.0.1:${port}/.well-known/t3/environment`)).ok; } catch { return false; } }, 60_000, "second server"); K.must(home2, ["project", "add", proj]);
+  let mode = "pass", tries = 0, last = 0, until = 0, t3 = 0; const socks = new Set(), cut = () => { for (const c of [...socks]) c.destroy(); };
+  const join = (c) => { if (c.destroyed) return; const u = Net.connect(port, "127.0.0.1"); u.on("error", () => {}); c.on("close", () => u.destroy()); u.on("close", () => c.destroy()); c.pipe(u); u.pipe(c); c.resume(); };
+  const px = Net.createServer((c) => { c.on("error", () => {}); socks.add(c); c.on("close", () => socks.delete(c)); if (mode === "pass") return join(c); const now = Date.now(); if (now - last > 350 && !until) { tries++; out(`${L} TRY ${tries} at ${((now - t3) / 1000).toFixed(1)} s ${mode === "off" || tries < 3 ? "refused" : "held 1.5 s"}`); } last = now; if (mode === "off" || tries < 3) return c.destroy(); until ||= now + 1500; c.pause(); setTimeout(() => join(c), Math.max(0, until - now)); }); await new Promise((r) => px.listen(0, "127.0.0.1", r));
+  const a = await D.launch(root, {}), { page } = a; page.setDefaultTimeout(12_000);
+  const screen = () => `${location.hash.replace(/[0-9a-f-]{30,}/g, "ID")} ${(document.querySelector("main, [role=main]")?.innerText ?? document.body.innerText).replace(/\s+/g, " ").trim().slice(0, 130)}`;
+  const watch = async (what, ms) => { const t = Date.now(); let was, n = 0; const seen = []; while (Date.now() - t < ms) { const v = await page.evaluate(screen).catch(() => "(loading)"); if (v !== was) { was = v; seen.push(`${((Date.now() - t) / 1000).toFixed(1)} s ${v}`); if (++n <= 6) await K.shot(page, `${what}-${n}`).catch(() => {}); } await sleep(100); } await K.shot(page, `${what}-end`); out(`${L} RESULT ${what}: ${JSON.stringify(seen)}`); };
+  const restart = async (m) => { mode = "wait"; mode = m; tries = last = until = 0; t3 = Date.now(); cut(); await page.evaluate(async () => { await new Promise((res, no) => { const o = indexedDB.open("t3code:connection-runtime"); o.onerror = () => no(o.error); o.onsuccess = () => { const d = o.result, t = d.transaction(["shell"], "readwrite"); t.objectStore("shell").clear(); t.oncomplete = () => { d.close(); res(true); }; t.onerror = () => no(t.error); }; }); const now = (await window.desktopBridge.getClientSettings()) ?? {}; await window.desktopBridge.setClientSettings({ ...now, onboardingCompletedAt: null }); history.replaceState(null, "", location.pathname + location.search + "#/"); location.reload(); }).catch(() => {}); tries = last = until = 0; t3 = Date.now(); await page.waitForFunction(() => !!window.desktopBridge); };
+  try {
+    await a.onboarded(); await K.size(a, 1280, 760); const link = (K.must(home2, ["auth", "pairing", "create", "--base-url", `http://127.0.0.1:${px.address().port}`, "--json"]).match(/https?:\/\/[^"\s]+/g) ?? []).find((u) => /pair|token|#/.test(u));
+    await a.go("#/settings/connections"); await page.getByRole("button", { name: "Add environment" }).first().click(); await sleep(600); await page.getByPlaceholder("backend.example.com").fill(link); await sleep(500); await page.locator('[role="dialog"]').last().getByRole("button", { name: "Add environment" }).click(); await sleep(5000);
+    await K.part(page, "third", async () => { await restart("third"); await watch("first-third", 18_000); });
+    await K.part(page, "third again", async () => { await restart("third"); await watch("first-third-again", 18_000); });
+    await K.part(page, "off", async () => { await restart("off"); await watch("first-off", 35_000); });
+    await K.part(page, "on", async () => { await restart("pass"); await watch("first-on", 12_000); });
+  } finally { await a.close(); px.close(); CP.spawnSync("taskkill", ["/pid", String(srv.pid), "/T", "/F"]); out(`${L} done`); }
+}, 1_200_000);
