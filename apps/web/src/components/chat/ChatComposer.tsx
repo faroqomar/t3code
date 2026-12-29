@@ -3,7 +3,7 @@ import { VoiceInputSetup } from "./VoiceInputSetup";
 import { definePluginFeature, PluginSlot } from "~/plugins/features";
 import type { ComposerBannerContributionProps } from "~/plugins/api";
 import { usePluginContributions, type PluginAction } from "~/plugins/contributions";
-import { searchSlashCommandItems } from "./composerSlashCommandSearch";
+import { pluginSlashCommandItems, searchSlashCommandItems } from "./composerSlashCommandSearch";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
 import type { ComposerAttachmentInsertion } from "../composerAttachmentInsertion";
@@ -1204,17 +1204,11 @@ export const BuiltinChatComposer = memo(function ChatComposer(props: ChatCompose
     ) {
       return builtinComposerMenuItems;
     }
-    const pluginSlashCommandItems = pluginSlashActions
-      .filter((action) => !action.requiresThread || routeKind === "server")
-      .map((action) => ({
-        id: `plugin-command:${action.id}`,
-        type: "plugin-command" as const,
-        actionId: action.id,
-        command: action.slashCommand,
-        label: `/${action.slashCommand}`,
-        description: action.description ?? action.title,
-      }));
-    if (pluginSlashCommandItems.length === 0) return builtinComposerMenuItems;
+    const pluginItems = pluginSlashCommandItems(
+      pluginSlashActions,
+      routeKind === "server" ? null : gt("Send a message first to use this command"),
+    );
+    if (pluginItems.length === 0) return builtinComposerMenuItems;
     const builtInSlashCommandItems = builtinComposerMenuItems.filter(
       (item) => item.type === "slash-command",
     );
@@ -1222,7 +1216,7 @@ export const BuiltinChatComposer = memo(function ChatComposer(props: ChatCompose
       (item) => item.type === "provider-slash-command" || item.type === "skill",
     );
     return searchSlashCommandItems(
-      [...builtInSlashCommandItems, ...pluginSlashCommandItems, ...otherSlashCommandItems],
+      [...builtInSlashCommandItems, ...pluginItems, ...otherSlashCommandItems],
       composerTrigger.query.trim().toLowerCase(),
     );
   })();
@@ -2038,7 +2032,7 @@ export const BuiltinChatComposer = memo(function ChatComposer(props: ChatCompose
     if (action.requiresThread && routeKind !== "server") {
       toastManager.add({
         type: "info",
-        title: gt("Open an existing thread to use this command"),
+        title: gt("Send a message first to use this command"),
       });
       return;
     }

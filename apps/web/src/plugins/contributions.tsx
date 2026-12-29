@@ -11,6 +11,7 @@ import {
 } from "react";
 import { T } from "gt-react";
 import { Button } from "~/components/ui/button";
+import { InactivePluginMessage } from "./InactivePluginMessage";
 import type {
   CommandPaletteActionItem,
   CommandPaletteSubmenuItem,
@@ -36,7 +37,7 @@ export interface PluginAction {
   readonly shortcut?: string;
   /** Standalone composer command, without the leading slash (for example, "side"). */
   readonly slashCommand?: string;
-  /** Hide composer completion on new drafts and reject invocation until a thread exists. */
+  /** Reject invocation on new drafts, where composer completion says a thread is needed. */
   readonly requiresThread?: boolean;
   readonly run: (context: PluginActionContext) => void | Promise<void>;
   readonly getPaletteItem?: () => CommandPaletteActionItem | CommandPaletteSubmenuItem | undefined;
@@ -209,7 +210,9 @@ export function PluginRouteSurface({
     />
   ) : (
     <p className="p-6 text-muted-foreground">
-      <T>Enable the plugin to open this screen.</T>
+      <InactivePluginMessage environmentId={environmentId} pluginId={pluginId}>
+        <T>Enable the plugin to open this screen.</T>
+      </InactivePluginMessage>
     </p>
   );
 }

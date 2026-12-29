@@ -68,6 +68,8 @@ export type ComposerCommandItem =
       command: string;
       label: string;
       description: string;
+      /** Shown instead of the description; search still matches the description. */
+      unavailableReason: string | null;
     }
   | {
       id: string;
@@ -225,6 +227,9 @@ const PluginOriginalComposerCommandMenuItem = memo(function ComposerCommandMenuI
     props.triggerKind === "slash-command" && props.item.type === "skill" ? props.item.skill : null;
   const pullRequestPresentation =
     props.item.type === "pull-request" ? resolvePullRequestState(props.item.pullRequest, m) : null;
+  const unavailableReason =
+    props.item.type === "plugin-command" ? props.item.unavailableReason : null;
+  const shownDescription = unavailableReason ?? props.item.description;
   const descriptionRef = useRef<HTMLSpanElement>(null);
   const [descriptionTruncated, setDescriptionTruncated] = useState(false);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the rendered description so only cut-off text gets a tooltip
@@ -242,6 +247,7 @@ const PluginOriginalComposerCommandMenuItem = memo(function ComposerCommandMenuI
       value={props.item.id}
       data-composer-item-id={props.item.id}
       active={props.isActive}
+      className={cn(unavailableReason !== null && "opacity-64")}
       onMouseMove={() => {
         if (!props.isActive) props.onHighlight(props.item.id);
       }}
@@ -307,9 +313,9 @@ const PluginOriginalComposerCommandMenuItem = memo(function ComposerCommandMenuI
               />
             }
           >
-            {props.item.description}
+            {shownDescription}
           </TooltipTrigger>
-          <TooltipPopup>{props.item.description}</TooltipPopup>
+          <TooltipPopup>{shownDescription}</TooltipPopup>
         </Tooltip>
         {skillSourceKind ? (
           <SkillSourceBadge

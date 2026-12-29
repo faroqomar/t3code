@@ -12,7 +12,7 @@ import { AsyncResult } from "effect/reactivity";
 
 import { pluginEnvironment, usePluginSnapshot } from "../../plugins/state";
 import { definePluginFeature } from "../../plugins/features";
-import { usePluginClientStatuses } from "../../plugins/PluginHost";
+import { usePluginClientStatuses } from "../../plugins/clientStatus";
 import {
   reloadDesktopPlugins,
   setDesktopPluginEnabled,

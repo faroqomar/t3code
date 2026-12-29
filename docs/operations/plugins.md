@@ -179,7 +179,7 @@ a local route after activation. Registration is staged and removed with its gene
 An action can declare `slashCommand: "side"` to appear as `/side` in the composer.
 Selecting or submitting the standalone command runs the action without sending a provider turn;
 existing built-in and provider command names take precedence. Set `requiresThread: true`
-when the action needs an existing thread.
+when the action needs an existing thread; a new draft lists the command as unavailable.
 
 Register features, panels, and `host.style(css)` during activation. Panel controls appear
 in the thread's add-panel menu; `host.panels.open(threadRef, id)` is available after activation

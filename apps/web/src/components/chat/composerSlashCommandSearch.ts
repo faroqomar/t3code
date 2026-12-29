@@ -4,6 +4,7 @@ import {
   scoreQueryMatch,
 } from "@t3tools/shared/searchRanking";
 
+import type { PluginAction } from "~/plugins/contributions";
 import type { ComposerCommandItem } from "./ComposerCommandMenu";
 import { scoreProviderSkill } from "../../providerSkillSearch";
 
@@ -28,6 +29,22 @@ export function slashCommandItemsForPromptPosition(
         item.command !== "btw" &&
         item.command !== "clear"),
   );
+}
+
+/** `threadRequiredReason` is null once a thread exists; until then it explains the blocked commands. */
+export function pluginSlashCommandItems(
+  actions: ReadonlyArray<PluginAction & { readonly slashCommand: string }>,
+  threadRequiredReason: string | null,
+): Extract<ComposerCommandItem, { type: "plugin-command" }>[] {
+  return actions.map((action) => ({
+    id: `plugin-command:${action.id}`,
+    type: "plugin-command",
+    actionId: action.id,
+    command: action.slashCommand,
+    label: `/${action.slashCommand}`,
+    description: action.description ?? action.title,
+    unavailableReason: action.requiresThread ? threadRequiredReason : null,
+  }));
 }
 
 function scoreSlashCommandItem(item: SlashSearchItem, query: string): number | null {

@@ -6,6 +6,7 @@ import { Suspense, useSyncExternalStore, type ComponentType } from "react";
 import { useRightPanelStore, type RightPanelSurface } from "~/rightPanelStore";
 import type { PreviewPanelMode } from "~/components/preview/PreviewPanelShell";
 import { PluginSlot, pluginSharedState } from "./features";
+import { InactivePluginMessage } from "./InactivePluginMessage";
 
 export interface PluginPanelProps {
   readonly threadRef: ScopedThreadRef;
@@ -60,10 +61,17 @@ export function openPluginPanel(threadRef: ScopedThreadRef, panel: PluginPanelDe
   useRightPanelStore.getState().openPlugin(threadRef, panel.slot, panel.title);
 }
 
-function UnavailablePanel() {
+function UnavailablePanel({ threadRef, surface }: PluginPanelProps) {
+  // Panel slots are `panel:<plugin id>/<panel id>`.
+  const pluginId =
+    surface?.kind === "plugin"
+      ? surface.slot.slice("panel:".length, surface.slot.lastIndexOf("/"))
+      : null;
   return (
     <p className="p-4 text-sm text-muted-foreground">
-      <T>Enable the plugin to reopen this panel.</T>
+      <InactivePluginMessage environmentId={threadRef.environmentId} pluginId={pluginId}>
+        <T>Enable the plugin to reopen this panel.</T>
+      </InactivePluginMessage>
     </p>
   );
 }
@@ -78,7 +86,7 @@ export function PluginPanel(
     props.surface.kind === "plugin"
       ? props.surface.slot
       : panels.find((panel) => panel.surfaceKind === props.surface.kind)?.slot;
-  if (!slot) return <UnavailablePanel />;
+  if (!slot) return <UnavailablePanel {...props} />;
   return (
     <Suspense
       fallback={
