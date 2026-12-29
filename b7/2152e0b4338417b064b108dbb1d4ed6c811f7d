@@ -1,0 +1,61 @@
+apps/web/src/components/chat/ChatComposer.tsx
+  s_26ba8f4c39d03e::t_90123ac06779a0 6,1207-1211,1219,2035
+apps/web/src/components/chat/ComposerCommandMenu.tsx
+  s_26ba8f4c39d03e::t_2c2999b07fc11f 71-72,230-232,250,316,318
+apps/web/src/components/chat/composerSlashCommandSearch.test.ts
+  s_26ba8f4c39d03e::t_fd5a313f2924f5 1-38
+apps/web/src/components/chat/composerSlashCommandSearch.ts
+  s_26ba8f4c39d03e::t_3996bd0ff8268c 7,34-49
+apps/web/src/components/settings/PluginsSettings.tsx
+  s_26ba8f4c39d03e::t_7807ebc797bdb5 15
+apps/web/src/i18n/translations/de.json
+  s_26ba8f4c39d03e::t_57a00340d2a19f 12482-12483,12569
+apps/web/src/i18n/translations/en.json
+  s_26ba8f4c39d03e::t_b9b8499d1f695d 12491-12492,12578
+apps/web/src/i18n/translations/es.json
+  s_26ba8f4c39d03e::t_0d5bf90bb52949 12477-12478,12564
+apps/web/src/i18n/translations/fr.json
+  s_26ba8f4c39d03e::t_9e6cc38dcbdd6a 12482-12483,12569
+apps/web/src/i18n/translations/ja.json
+  s_26ba8f4c39d03e::t_5df41a2dfe1012 12431-12432,12518
+apps/web/src/i18n/translations/ko.json
+  s_26ba8f4c39d03e::t_12f0f347900521 12426-12427,12513
+apps/web/src/i18n/translations/pt-BR.json
+  s_26ba8f4c39d03e::t_cf64ba6b167427 12482-12483,12569
+apps/web/src/i18n/translations/ru.json
+  s_26ba8f4c39d03e::t_7efb8e4a49af74 12482-12483,12569
+apps/web/src/i18n/translations/sv.json
+  s_26ba8f4c39d03e::t_1f090089e131d3 12489-12490,12576
+apps/web/src/i18n/translations/zh.json
+  s_26ba8f4c39d03e::t_81f231fd8f52b3 12508-12509,12595
+apps/web/src/plugins/InactivePluginMessage.browser.test.tsx
+  s_26ba8f4c39d03e::t_5b7cfbdb4e0b42 1-40
+apps/web/src/plugins/InactivePluginMessage.tsx
+  s_26ba8f4c39d03e::t_46478ac0373925 1-33
+apps/web/src/plugins/PluginHost.tsx
+  s_26ba8f4c39d03e::t_b774fc50e96e75 46
+apps/web/src/plugins/clientStatus.ts
+  s_26ba8f4c39d03e::t_bf90eade7bcc20 1-60
+apps/web/src/plugins/contributions.tsx
+  s_26ba8f4c39d03e::t_ca6af5e755f7d2 14,40,213-215
+apps/web/src/plugins/panels.tsx
+  s_26ba8f4c39d03e::t_851caab066a53e 9,64-69,72-74,89
+docs/operations/plugins.md
+  s_26ba8f4c39d03e::t_66c4e1f0b87d1d 182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b72152e0b4338417b064b108dbb1d4ed6c811f7d",
+  "prompts": {},
+  "sessions": {
+    "s_26ba8f4c39d03e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "82ac9052-01cc-4241-b10a-fb2138320fde",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Farooq Eros <faroqomar97@gmail.com>"
+    }
+  }
+}
